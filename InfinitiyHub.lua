@@ -1,1 +1,1 @@
-loadstring(game:HttpGet("https://pasteblox.com/raw/fnnv4x63g7"))()
+loadstring(game:HttpGet("https://flowauth.net/v1/loaders/InfinitiyHUB.lua"))()
