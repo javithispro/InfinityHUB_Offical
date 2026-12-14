@@ -1,1 +1,157 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InfinityHUB | HWID Reset</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #09090d;
+      color: #f5f3fa;
+      font-family: Arial, sans-serif;
+    }
+    .panel {
+      width: 100%;
+      max-width: 420px;
+      padding: 30px;
+      background: #15141b;
+      border: 1px solid #393344;
+      border-radius: 16px;
+      box-shadow: 0 18px 60px #0008;
+    }
+    .logo {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      background: white;
+      color: black;
+      font-size: 45px;
+      font-weight: bold;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0 0 8px; font-size: 25px; }
+    .sub { color: #aaa5b5; font-size: 14px; line-height: 1.5; }
+    label {
+      display: block;
+      margin: 24px 0 8px;
+      font-size: 13px;
+      color: #d5d0df;
+    }
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #40394c;
+      border-radius: 9px;
+      outline: none;
+      background: #0b0a0f;
+      color: white;
+      font-size: 14px;
+    }
+    input:focus { border-color: #a78bfa; }
+    button {
+      width: 100%;
+      margin-top: 16px;
+      padding: 14px;
+      border: 0;
+      border-radius: 9px;
+      background: #e8e1f5;
+      color: #17131f;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .55; cursor: wait; }
+    #status {
+      min-height: 42px;
+      margin-top: 18px;
+      color: #bdb6ca;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    .warning {
+      margin-top: 20px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #211d2a;
+      color: #bdb5ca;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <div class="logo">∞</div>
+    <h1>InfinityHUB</h1>
+    <p class="sub">Self-service device reset. Enter the Pasteblox key you want to unlock.</p>
+
+    <form id="resetForm">
+      <label for="key">Pasteblox key</label>
+      <input id="key" name="key" type="text"
+        placeholder="Enter your key" autocomplete="off" required>
+      <button id="submit" type="submit">Verify key &amp; reset device</button>
+    </form>
+
+    <div id="status" role="status" aria-live="polite"></div>
+
+    <div class="warning">
+      Only reset your key when you need to use InfinityHUB on a different
+      device. After a successful reset, the next device to redeem the key
+      will become its registered device.
+    </div>
+  </main>
+
+  <script>
+    const form = document.getElementById("resetForm");
+    const keyInput = document.getElementById("key");
+    const button = document.getElementById("submit");
+    const status = document.getElementById("status");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const key = keyInput.value.trim();
+      if (!key) return;
+
+      if (!confirm("Are you sure you want to reset the device linked to this key?")) {
+        return;
+      }
+
+      button.disabled = true;
+      status.textContent = "Checking your key...";
+
+      try {
+        const response = await fetch("/api/reset", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ key })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "The reset could not be completed.");
+        }
+
+        status.textContent = data.message || "Device reset successfully. You can now use your key on another device.";
+        status.style.color = "#9be5ae";
+      } catch (error) {
+        status.textContent = error.message || "Something went wrong. Please try again.";
+        status.style.color = "#ff9b9b";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
